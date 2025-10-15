@@ -1,0 +1,60 @@
+# Template: application.yaml.template
+# This template was moved from the repository root to docs/config to reduce clutter.
+# Copy and adapt the sections below into your runtime application.yaml.
+
+spring:
+  main:
+    web-application-type: reactive
+
+logging:
+  level:
+    com.objective.threesixty: INFO
+
+remote-agent:
+  connectUrl: https://secure.objectiveconnect.com/
+  connectEmail: user@example.com
+  connectPassword: replace_with_real_password
+## application.yaml.template (moved to docs/config)
+# Copy this template to `src/main/resources/application.yaml` and update the required values
+
+server:
+  port: 8082
+
+remote-agent:
+  # REQUIRED: Update this token to match your 3Sixty system
+  token: YOUR_3SIXTY_AGENT_TOKEN_HERE
+  
+  # REQUIRED: Update this to your actual 3Sixty admin server URL
+  server-url: https://your-production-3sixty.com:8443/3sixty-admin/
+  
+  agent-name: ObjectiveConnect
+  grpc-server:
+    host: localhost
+    port: 50052
+    timeouts:
+      configure-connector-form-rpc: 120
+      share-document-metadata-rpc: 30
+      share-documents-rpc: 300
+      share-document-rpc: 60
+      send-deletion-response-rpc: 60
+      validate-agent-token-rpc: 60
+      write-document-request-rpc: 30
+      get-extended-document-rpc: 30
+
+  ssl-config:
+    enabled: false
+    ca-certs:
+      password: objective
+
+logging:
+  level:
+    com.objective.threesixty:
+      remoteagent.sdk: INFO
+      agent: INFO
+    com.objective.threesixty.agent.connect: INFO
+
+spring:
+  main:
+    web-application-type: reactive
+  webflux:
+    base-path: /api

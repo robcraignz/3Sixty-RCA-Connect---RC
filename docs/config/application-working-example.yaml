@@ -1,0 +1,103 @@
+# Example application configuration for the 3Sixty Connect Remote Connector
+# This file was moved from the repository root to docs/config to reduce root clutter.
+# Customize values below for your environment and copy to application.yaml when deploying.
+
+server:
+  port: 8082
+
+connect:
+  url: https://secure.objectiveconnect.com/
+  email: your-user@example.com
+  password: your-password
+
+# More configuration sections can go here. See README.md for further details.
+# Working 3Sixty Remote Connection Agent Configuration (moved to docs/config)
+# Based on successful production deployments and resolved SSL issues
+
+server:
+  port: 8082
+
+remote-agent:
+  # Your unique token - keep this from your existing config
+  token: 360_ObjectiveConnect_1758607705050
+  # Agent name as registered in 3Sixty admin
+  agent-name: ObjectiveConnect
+  # 3Sixty admin server URL - update with your server
+  server-url: https://tau.objectivedemo.com:8443/3sixty-admin/
+  
+  # gRPC server configuration - CRITICAL for form field communication
+  # IMPORTANT: Use localhost for gRPC host, NOT the remote server
+  grpc-server:
+    host: localhost
+    port: 50052
+    timeouts:
+      configure-connector-form-rpc: 120
+      share-document-metadata-rpc: 30
+      share-documents-rpc: 300
+      share-document-rpc: 60
+      send-deletion-response-rpc: 60
+      validate-agent-token-rpc: 60
+      write-document-request-rpc: 30
+      get-extended-document-rpc: 30
+  
+  # SSL Configuration - FIXED CONFIGURATION
+  ssl-config:
+    # Set to false for development or when SSL certificates cause issues
+    enabled: false
+    ca-certs:
+      # Use 'changeit' as default Java keystore password
+      # Do NOT specify 'path' unless you have a custom keystore file
+      password: changeit
+
+  # Connection retry settings
+  connection:
+    retry-attempts: 3
+    retry-delay: 5000
+    heartbeat-interval: 30000
+
+# Spring Boot Configuration - IMPORTANT for staying running
+spring:
+  main:
+    web-application-type: reactive
+    keep-alive: true
+  
+  webflux:
+    base-path: /api
+  
+  # Application lifecycle
+  application:
+    name: 3Sixty-RCA-Connect
+  
+  # Task scheduling for heartbeat
+  task:
+    scheduling:
+      enabled: true
+
+# Logging configuration
+logging:
+  level:
+    com.objective.threesixty:
+      remoteagent.sdk: INFO
+      agent: INFO
+    com.objective.threesixty.agent.connect: INFO
+    org.springframework: WARN
+    io.grpc: WARN
+  
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  
+  file:
+    name: logs/3sixty-rca-connect.log
+    max-size: 10MB
+    max-history: 10
+
+# Management endpoints for health checks
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      enabled: true

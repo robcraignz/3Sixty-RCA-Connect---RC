@@ -1,0 +1,76 @@
+server:
+  port: 8082
+
+remote-agent:
+  token: 360_simflofy_1758638094428
+  agent-name: Connect-RCA
+  grpc-server:
+    host: localhost
+    port: 50052
+    timeouts:
+      configure-connector-form-rpc: 120
+      share-document-metadata-rpc: 30
+      share-documents-rpc: 300
+      share-document-rpc: 60
+      send-deletion-response-rpc: 60
+      validate-agent-token-rpc: 60
+      write-document-request-rpc: 30
+      get-extended-document-rpc: 30
+  server-url: https://tau.objectivedemo.com:8443/3sixty-admin
+  ssl-config:
+    enabled: false
+    ca-certs:
+      password: changeit
+  
+  # Connection retry settings
+  connection:
+    retry-attempts: 3
+    retry-delay: 5000
+    heartbeat-interval: 30000
+
+# Spring Boot Configuration - IMPORTANT for staying running
+spring:
+  main:
+    web-application-type: reactive
+    keep-alive: true
+  
+  webflux:
+    base-path: /api
+  
+  # Application lifecycle
+  application:
+    name: 3Sixty-RCA-Connect
+  
+  # Task scheduling for heartbeat
+  task:
+    scheduling:
+      enabled: true
+
+# Logging configuration
+logging:
+  level:
+    com.objective.threesixty:
+      remoteagent.sdk: INFO
+      agent: INFO
+    com.objective.threesixty.agent.connect: INFO
+    org.springframework: WARN
+    io.grpc: WARN
+  
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  
+  file:
+    name: logs/3sixty-rca-connect.log
+    max-size: 10MB
+    max-history: 10
+
+# Management endpoints for health checks
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      enabled: true
